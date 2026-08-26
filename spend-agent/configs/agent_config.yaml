@@ -1,0 +1,37 @@
+# Categories the classifier predicts, and the business rules the
+# anomaly detector applies. Keep this as the single source of truth so
+# both classifier training and rule-based checks stay in sync.
+
+categories:
+  - Travel
+  - Software
+  - Office Supplies
+  - Meals & Entertainment
+  - Facilities
+  - Professional Services
+
+policy_limits:
+  # Any single expense above this amount (USD) for its category is
+  # flagged as a policy-limit violation.
+  Travel: 3000
+  Software: 5000
+  Office Supplies: 800
+  Meals & Entertainment: 500
+  Facilities: 10000
+  Professional Services: 15000
+
+anomaly_detection:
+  outlier_method: "iqr"        # "iqr" or "zscore"
+  iqr_multiplier: 1.5
+  zscore_threshold: 3.0
+  duplicate_window_days: 3     # same vendor + amount within this many days => possible duplicate
+
+classifier:
+  test_size: 0.2
+  random_state: 42
+  max_features: 2000
+  ngram_range: [1, 2]
+
+qa_agent:
+  model: "claude-sonnet-4-6"
+  max_tokens: 400

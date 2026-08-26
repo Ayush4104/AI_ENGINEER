@@ -1,0 +1,43 @@
+# All hyperparameters for the fine-tuning run live here so a run is
+# fully reproducible from a single file (also copied into the registry).
+
+base_model: "Qwen/Qwen2.5-0.5B-Instruct"   # swap for a smaller/bigger model as needed
+                                            # e.g. "sshleifer/tiny-gpt2" for a fast smoke test
+
+data:
+  train_file: "data/processed/train.jsonl"
+  val_file: "data/processed/val.jsonl"
+  max_seq_len: 512
+
+quantization:
+  use_4bit: true          # QLoRA (set false to do plain LoRA in fp16/bf16)
+  bnb_4bit_compute_dtype: "bfloat16"
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  bias: "none"
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
+  task_type: "CAUSAL_LM"
+
+training:
+  output_dir: "outputs"
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  logging_steps: 10
+  eval_strategy: "epoch"
+  save_strategy: "epoch"
+  save_total_limit: 2
+  seed: 42
+  bf16: true
+
+registry:
+  path: "registry/runs.json"
